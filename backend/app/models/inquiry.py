@@ -1,17 +1,35 @@
-from sqlalchemy import Column, DateTime, Integer, Enum, String, Text, func, Uuid
+import uuid
+
+from sqlalchemy import (
+    Column,
+    DateTime,
+    Enum,
+    String,
+    Text,
+    Uuid,
+    func,
+)
+
 from app.db.session import Base
-from backend.app.enums.inquiry.status import InquiryStatus
+from app.enums.inquiry.status import InquiryStatus
 
 
 class Inquiry(Base):
     __tablename__ = "inquiries"
 
-    id = Column(Uuid(as_uuid=True), primary_key=True, default=Uuid.uuid4, nullable=False)
+    id = Column(
+        Uuid(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+        nullable=False,
+    )
+
     customer_name = Column(String(150), nullable=False)
     email = Column(String(255), nullable=True)
     phone = Column(String(30), nullable=True)
     subject = Column(String(255), nullable=False)
-    desciption = Column(Text, nullable=False)
+    description = Column(Text, nullable=False)
+
     status = Column(
         Enum(
             InquiryStatus,
@@ -23,7 +41,13 @@ class Inquiry(Base):
         default=InquiryStatus.NEW,
         server_default=InquiryStatus.NEW.value,
     )
-    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+    created_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+
     updated_at = Column(
         DateTime(timezone=True),
         nullable=False,

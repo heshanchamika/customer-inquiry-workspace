@@ -1,7 +1,7 @@
-from enum import StrEnum
+from enum import Enum
 
 
-class InquiryStatus(str, StrEnum):
+class InquiryStatus(str, Enum):
     NEW = ("new",)
     IN_PROGRESS = ("in_progress",)
     RESOLVED = "resolved"
