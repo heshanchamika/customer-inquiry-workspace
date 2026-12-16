@@ -1,5 +1,5 @@
-from app.enums.inquiry.status import InquiryStatus
-from app.services.inquiry_status import can_transition_status
+from app.enums.inquiry.status_enum import InquiryStatus
+from app.services.inquiry_service import can_transition_status
 
 
 def test_new_can_transition_to_in_progress():

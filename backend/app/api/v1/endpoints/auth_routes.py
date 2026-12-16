@@ -3,8 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.schemas.auth import StaffLogin, TokenResponse
-from app.services.auth import authenticate_staff
-
+from app.services.auth_service import authenticate_staff
 
 router = APIRouter()
 

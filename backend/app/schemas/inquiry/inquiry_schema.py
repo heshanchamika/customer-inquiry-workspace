@@ -10,7 +10,7 @@ from pydantic import (
     model_validator,
 )
 
-from app.enums.inquiry.status import InquiryStatus
+from app.enums.inquiry.status_enum import InquiryStatus
 
 
 class InquiryCreate(BaseModel):

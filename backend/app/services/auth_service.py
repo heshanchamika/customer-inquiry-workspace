@@ -4,7 +4,7 @@ from app.core.security import (
     create_access_token,
     verify_password,
 )
-from app.repositories.staff import get_staff_by_email
+from app.repositories.staff_repo import get_staff_by_email
 
 
 def authenticate_staff(

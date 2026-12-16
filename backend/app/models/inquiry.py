@@ -11,7 +11,7 @@ from sqlalchemy import (
 )
 
 from app.db.session import Base
-from app.enums.inquiry.status import InquiryStatus
+from app.enums.inquiry.status_enum import InquiryStatus
 
 
 class Inquiry(Base):

@@ -8,8 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.db.session import get_db
 from app.models.staff import Staff
-from app.repositories.staff import get_staff_by_id
-
+from app.repositories.staff_repo import get_staff_by_id
 
 bearer_scheme = HTTPBearer(auto_error=False)
 

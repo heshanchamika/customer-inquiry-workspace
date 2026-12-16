@@ -1,0 +1,112 @@
+from uuid import UUID
+
+from sqlalchemy.orm import Session
+
+from app.enums.inquiry.status_enum import InquiryStatus
+from app.models.inquiry import Inquiry
+from app.repositories.inquiry_repo import create_inquiry as create_inquiry_record
+from app.repositories.inquiry_repo import get_inquiries as get_inquiry_records
+from app.repositories.inquiry_repo import (
+    get_inquiry_by_id,
+    update_inquiry_status,
+)
+
+
+class InquiryNotFoundError(Exception):
+    pass
+
+
+class InvalidStatusTransitionError(Exception):
+    pass
+
+
+ALLOWED_TRANSITIONS: dict[InquiryStatus, set[InquiryStatus]] = {
+    InquiryStatus.NEW: {InquiryStatus.IN_PROGRESS},
+    InquiryStatus.IN_PROGRESS: {InquiryStatus.RESOLVED},
+    InquiryStatus.RESOLVED: {InquiryStatus.IN_PROGRESS},
+}
+
+
+def can_transition_status(current_status: InquiryStatus, new_status: InquiryStatus) -> bool:
+    """Determine whether an inquiry can move from its current status to the requested status"""
+    allowed_statuses = ALLOWED_TRANSITIONS[current_status]
+
+    return new_status in allowed_statuses
+
+
+def create_inquiry(
+    db: Session,
+    customer_name: str,
+    email: str | None,
+    phone: str | None,
+    subject: str,
+    description: str,
+) -> Inquiry:
+
+    return create_inquiry_record(
+        db=db,
+        customer_name=customer_name,
+        email=email,
+        phone=phone,
+        subject=subject,
+        description=description,
+    )
+
+
+def list_inquiries(
+    db: Session,
+    search: str | None = None,
+    status_filter: InquiryStatus | None = None,
+    skip: int = 0,
+    limit: int = 5,
+) -> list[Inquiry]:
+
+    return get_inquiry_records(
+        db=db,
+        search=search,
+        status_filter=status_filter,
+        skip=skip,
+        limit=limit,
+    )
+
+
+def get_inquiry(
+    db: Session,
+    inquiry_id: UUID,
+) -> Inquiry:
+
+    inquiry = get_inquiry_by_id(
+        db=db,
+        inquiry_id=inquiry_id,
+    )
+
+    if inquiry is None:
+        raise InquiryNotFoundError("Inquiry not found.")
+
+    return inquiry
+
+
+def change_inquiry_status(
+    db: Session,
+    inquiry_id: UUID,
+    new_status: InquiryStatus,
+) -> Inquiry:
+
+    inquiry = get_inquiry(
+        db=db,
+        inquiry_id=inquiry_id,
+    )
+
+    if not can_transition_status(
+        inquiry.status,
+        new_status,
+    ):
+        raise InvalidStatusTransitionError(
+            f"Cannot change inquiry status from {inquiry.status.value} to {new_status.value}."
+        )
+
+    return update_inquiry_status(
+        db=db,
+        inquiry=inquiry,
+        new_status=new_status,
+    )

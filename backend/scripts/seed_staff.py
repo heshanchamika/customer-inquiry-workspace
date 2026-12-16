@@ -1,7 +1,7 @@
 from app.core.config import settings
 from app.core.security import hash_password
 from app.db.session import SessionLocal
-from app.repositories.staff import (
+from app.repositories.staff_repo import (
     create_staff,
     get_staff_by_email,
 )
