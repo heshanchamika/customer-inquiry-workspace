@@ -1,4 +1,3 @@
-
 from datetime import datetime
 from uuid import UUID
 
@@ -7,6 +6,7 @@ from pydantic import (
     ConfigDict,
     EmailStr,
     Field,
+    field_validator,
     model_validator,
 )
 
@@ -33,14 +33,52 @@ class InquiryCreate(BaseModel):
 
     description: str = Field(
         min_length=10,
+        max_length=5000,
     )
+
+    @field_validator(
+        "customer_name",
+        "phone",
+        "subject",
+        "description",
+        mode="before",
+    )
+    @classmethod
+    def trim_text(cls, value):
+        if isinstance(value, str):
+            return value.strip()
+
+        return value
+
+    @field_validator("customer_name")
+    @classmethod
+    def validate_customer_name(cls, value: str) -> str:
+        if not value:
+            raise ValueError("Customer name cannot be blank.")
+
+        return value
+
+    @field_validator("subject")
+    @classmethod
+    def validate_subject(cls, value: str) -> str:
+        if not value:
+            raise ValueError("Subject cannot be blank.")
+
+        return value
+
+    @field_validator("description")
+    @classmethod
+    def validate_description(cls, value: str) -> str:
+        if not value:
+            raise ValueError("Description cannot be blank.")
+
+        return value
 
     @model_validator(mode="after")
     def validate_contact_method(self):
         if not self.email and not self.phone:
-            raise ValueError(
-                "At least one contact method (email or phone) is required."
-            )
+            raise ValueError("At least one contact method (email or phone) is required.")
+
         return self
 
 

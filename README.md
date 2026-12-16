@@ -89,6 +89,13 @@ python -m scripts.seed_staff
 python -m uvicorn app.main:app --reload
 ```
 
+### 10. Run tests
+
+- Inquiry Status Test
+```bash
+pytest tests/unit/test_inquiry_status.py -v
+```
+
 ### 6. Access the application
 
 - API: http://localhost:8000
