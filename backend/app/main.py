@@ -5,11 +5,15 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.db.session import get_db
 
+from app.api.v1.endpoints.auth import router as auth_router
+
 app = FastAPI(
     title="Customer Inquiry Workspace Server",
     description="Customer Inquiry Workspace API",
     version="1.0.0",
 )
+
+app.include_router(auth_router)
 
 
 @app.get("/")

@@ -10,6 +10,9 @@ A full-stack customer inquiry management application built to learn python.
 - FastAPI
 - Pydantic
 - PostgreSQL
+- Alembic – Database migrations
+- PyJWT – JWT authentication
+- pwdlib with Argon2 – Password hashing
 
 ### Frontend
 
@@ -43,13 +46,44 @@ macOS / Linux:
 source .venv/bin/activate
 ```
 
+Windows:
+
+```bash
+.venv\Scripts\activate
+```
+
 ### 4. Install dependencies
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-### 5. Start the development server
+or
+```bash
+pip install -r requirements.txt
+```
+
+### 5. Create and update .env file DATABASE_URL (Use .env.example)
+
+### 6. Configure PostgreSQL
+
+Create the project database:
+```bash
+CREATE DATABASE coffee_ninja_db;
+```
+
+### 7. Run database migrations
+```bash
+alembic upgrade head
+```
+
+### 8. Seed staff accounts
+
+```bash
+python -m scripts.seed_staff
+```
+
+### 9. Start the development server
 
 ```bash
 python -m uvicorn app.main:app --reload

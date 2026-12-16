@@ -1,4 +1,3 @@
-
 from logging.config import fileConfig
 
 from alembic import context
@@ -9,7 +8,7 @@ from app.db.session import Base
 
 # Import models so Alembic can detect their tables.
 from app.models.inquiry import Inquiry
-
+from app.models.staff import Staff
 
 config = context.config
 
