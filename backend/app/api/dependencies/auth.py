@@ -42,7 +42,7 @@ def get_current_staff(
 
         staff_id = UUID(subject)
 
-    except jwt.InvalidTokenError, ValueError, TypeError:
+    except (jwt.InvalidTokenError, ValueError, TypeError):
         raise unauthorized_exception
 
     staff = get_staff_by_id(db, staff_id)
