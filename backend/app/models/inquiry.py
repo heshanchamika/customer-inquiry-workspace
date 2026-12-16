@@ -4,6 +4,7 @@ from sqlalchemy import (
     Column,
     DateTime,
     Enum,
+    ForeignKey,
     String,
     Text,
     Uuid,
@@ -40,6 +41,10 @@ class Inquiry(Base):
         nullable=False,
         default=InquiryStatus.NEW,
         server_default=InquiryStatus.NEW.value,
+    )
+
+    assigned_staff_id = Column(
+        Uuid(as_uuid=True), ForeignKey("staff.id", ondelete="RESTRICT"), nullable=False, index=True
     )
 
     created_at = Column(

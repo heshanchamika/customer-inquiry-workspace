@@ -1,8 +1,9 @@
 import uuid
 
-from sqlalchemy import Boolean, Column, DateTime, String, Uuid, func
+from sqlalchemy import Boolean, Column, DateTime, Enum, String, Uuid, func
 
 from app.db.session import Base
+from app.enums.staff.role_enum import StaffRole
 
 
 class Staff(Base):
@@ -30,6 +31,18 @@ class Staff(Base):
     hashed_password = Column(
         String(255),
         nullable=False,
+    )
+
+    role = Column(
+        Enum(
+            StaffRole,
+            name="staff_role",
+            native_enum=False,
+            values_callable=lambda enum: [item.value for item in enum],
+        ),
+        nullable=False,
+        default=StaffRole.EMPLOYEE,
+        server_default=StaffRole.EMPLOYEE.value,
     )
 
     is_active = Column(

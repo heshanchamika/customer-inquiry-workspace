@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
-from app.api.v1.endpoints.auth_routes import router as auth_router
-from app.api.v1.endpoints.inquiry_routes import router as inquiry_router
+from app.api.v1.routes.auth_routes import router as auth_router
+from app.api.v1.routes.inquiry_routes import router as inquiry_router
 
 api_router = APIRouter()
 

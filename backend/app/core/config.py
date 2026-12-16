@@ -20,10 +20,12 @@ class Settings(BaseSettings):
     STAFF_1_EMAIL: str | None = None
     STAFF_1_NAME: str | None = None
     STAFF_1_PASSWORD: str | None = None
+    STAFF_1_ROLE: str = "admin"
 
     STAFF_2_EMAIL: str | None = None
     STAFF_2_NAME: str | None = None
     STAFF_2_PASSWORD: str | None = None
+    STAFF_2_ROLE: str = "employee"
 
 
 settings = Settings()

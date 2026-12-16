@@ -41,6 +41,7 @@ def create_inquiry(
     phone: str | None,
     subject: str,
     description: str,
+    assigned_staff_id: UUID,
 ) -> Inquiry:
 
     return create_inquiry_record(
@@ -50,6 +51,7 @@ def create_inquiry(
         phone=phone,
         subject=subject,
         description=description,
+        assigned_staff_id=assigned_staff_id,
     )
 
 

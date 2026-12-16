@@ -50,6 +50,7 @@ def create_inquiry_endpoint(
         phone=payload.phone,
         subject=payload.subject,
         description=payload.description,
+        assigned_staff_id=current_staff.id,
     )
 
 

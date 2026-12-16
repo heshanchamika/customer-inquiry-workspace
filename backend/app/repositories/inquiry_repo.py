@@ -13,6 +13,7 @@ def create_inquiry(
     phone: str | None,
     subject: str,
     description: str,
+    assigned_staff_id: UUID,
 ) -> Inquiry:
 
     inquiry = Inquiry(
@@ -22,6 +23,7 @@ def create_inquiry(
         subject=subject,
         description=description,
         status=InquiryStatus.NEW,
+        assigned_staff_id=assigned_staff_id,
     )
 
     db.add(inquiry)

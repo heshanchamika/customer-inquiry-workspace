@@ -2,6 +2,7 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
+from app.enums.staff.role_enum import StaffRole
 from app.models.staff import Staff
 
 
@@ -18,11 +19,13 @@ def create_staff(
     email: str,
     full_name: str,
     hashed_password: str,
+    role: StaffRole = StaffRole.EMPLOYEE,
 ) -> Staff:
     staff = Staff(
         email=email,
         full_name=full_name,
         hashed_password=hashed_password,
+        role=role,
     )
 
     db.add(staff)
