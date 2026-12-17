@@ -54,9 +54,14 @@ def seed_staff() -> None:
             )
 
             print(f"Created staff account: {normalized_email}")
+            
+            db.commit()
+            
+    except Exception:
+        db.rollback()
+        raise
 
     finally:
-        db.commit()
         db.close()
 
 

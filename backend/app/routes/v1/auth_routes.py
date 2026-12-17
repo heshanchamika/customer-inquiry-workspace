@@ -12,6 +12,7 @@ router = APIRouter()
 
 @router.post(
     "/login",
+    response_model=StaffResponse,
     status_code=status.HTTP_200_OK,
 )
 def login(
@@ -19,24 +20,23 @@ def login(
     response: Response,
     db: Session = Depends(get_db),
 ):
-    access_token = authenticate_staff(
+    result = authenticate_staff(
         db=db,
         email=credentials.email,
         password=credentials.password,
     )
 
-    if access_token is None:
+    if result is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
         )
 
-    response.headers["Access-Token"] = access_token
+    staff, access_token = result
     
-    return {
-        "success": True,
-        "message": "Login Successful"
-    }
+    response.headers["Authorization"] = access_token
+    
+    return staff
 
 
 @router.get(

@@ -19,6 +19,7 @@ from app.schemas.inquiry_schema import (
     InquiryStatusUpdate,
 )
 from app.services.inquiry_service import (
+    InquiryForbiddenError,
     InquiryNotFoundError,
     InvalidStatusTransitionError,
     change_inquiry_status,
@@ -62,7 +63,7 @@ def get_inquiries_endpoint(
         alias="status",
     ),
     skip: int = Query(default=0, ge=0),
-    limit: int = Query(default=20, ge=1, le=100),
+    limit: int = Query(default=5, ge=1, le=100),
     db: Session = Depends(get_db),
     current_staff: Staff = Depends(get_current_staff),
 ):
@@ -96,7 +97,10 @@ def get_inquiry_endpoint(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(error),
-        ) from error
+        )
+
+    except InquiryForbiddenError as error:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(error))
 
 
 @router.patch(
@@ -126,5 +130,11 @@ def update_inquiry_status_endpoint(
     except InvalidStatusTransitionError as error:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
+            detail=str(error),
+        ) from error
+
+    except InquiryForbiddenError as error:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
             detail=str(error),
         ) from error

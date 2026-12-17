@@ -18,6 +18,10 @@ class InquiryNotFoundError(Exception):
     pass
 
 
+class InquiryForbiddenError(Exception):
+    pass
+
+
 class InvalidStatusTransitionError(Exception):
     pass
 
@@ -79,7 +83,12 @@ def list_inquiries(
     assigned_staff_id = get_ownership_filter(current_staff)
 
     return get_inquiry_records(
-        db=db, search=search, status_filter=status_filter, skip=skip, limit=limit, assigned_staff_id=assigned_staff_id
+        db=db,
+        search=search,
+        status_filter=status_filter,
+        skip=skip,
+        limit=limit,
+        assigned_staff_id=assigned_staff_id,
     )
 
 
@@ -89,14 +98,24 @@ def get_inquiry(
     current_staff: Staff,
 ) -> Inquiry:
 
-    assigned_staff_id = get_ownership_filter(current_staff)
+    # Retrieve the inquiry
+    inquiry = get_inquiry_by_id(db=db, inquiry_id=inquiry_id)
 
-    inquiry = get_inquiry_by_id(db=db, inquiry_id=inquiry_id, assigned_staff_id=assigned_staff_id)
-
+    # check whether inquiry exists
     if inquiry is None:
         raise InquiryNotFoundError("Inquiry not found.")
 
-    return inquiry
+    # Admins can access every inquiry
+    if current_staff.role == StaffRole.ADMIN:
+        return inquiry
+
+    # Employees can access only their own inquiries
+    if current_staff.role == StaffRole.EMPLOYEE:
+        if inquiry.assigned_staff_id != current_staff.id:
+            raise InquiryForbiddenError("You do not have permission to access this inquiry")
+        return inquiry
+
+    raise ValueError("Unsupported Staff Role")
 
 
 def change_inquiry_status(
