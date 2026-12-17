@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.api.dependencies.auth import get_current_staff
 from app.db.session import get_db
 from app.models.staff import Staff
+from app.routes.dependencies.auth import get_current_staff
 from app.schemas.auth_schema import StaffLogin, TokenResponse
 from app.schemas.staff_schema import StaffResponse
 from app.services.auth_service import authenticate_staff

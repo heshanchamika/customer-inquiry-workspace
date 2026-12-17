@@ -9,10 +9,10 @@ from fastapi import (
 )
 from sqlalchemy.orm import Session
 
-from app.api.dependencies.auth import get_current_staff
 from app.db.session import get_db
 from app.enums.inquiry.status_enum import InquiryStatus
 from app.models.staff import Staff
+from app.routes.dependencies.auth import get_current_staff
 from app.schemas.inquiry_schema import (
     InquiryCreate,
     InquiryResponse,
@@ -28,6 +28,7 @@ from app.services.inquiry_service import (
 )
 
 router = APIRouter()
+
 
 @router.post(
     "",
