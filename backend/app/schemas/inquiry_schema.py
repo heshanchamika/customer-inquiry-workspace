@@ -90,7 +90,7 @@ class InquiryResponse(BaseModel):
     subject: str
     description: str
     status: InquiryStatus
-    assigned_staff_id: UUID | None
+    assigned_staff_id: UUID
     created_at: datetime
     updated_at: datetime
 

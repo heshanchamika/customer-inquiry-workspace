@@ -36,6 +36,16 @@ def can_transition_status(current_status: InquiryStatus, new_status: InquiryStat
     return new_status in allowed_statuses
 
 
+def get_ownership_filter(current_staff: Staff) -> UUID | None:
+    if current_staff.role == StaffRole.ADMIN:
+        return None
+
+    if current_staff.role == StaffRole.EMPLOYEE:
+        return current_staff.id
+
+    raise ValueError("Unsupported Staff Role")
+
+
 def create_inquiry(
     db: Session,
     customer_name: str,
@@ -65,19 +75,11 @@ def list_inquiries(
     skip: int = 0,
     limit: int = 5,
 ) -> list[Inquiry]:
-    
-    assigned_staff_id = None
-    
-    if current_staff.role == StaffRole.EMPLOYEE:
-        assigned_staff_id = current_staff.id
+
+    assigned_staff_id = get_ownership_filter(current_staff)
 
     return get_inquiry_records(
-        db=db,
-        search=search,
-        status_filter=status_filter,
-        skip=skip,
-        limit=limit,
-        assigned_staff_id=assigned_staff_id
+        db=db, search=search, status_filter=status_filter, skip=skip, limit=limit, assigned_staff_id=assigned_staff_id
     )
 
 
@@ -86,17 +88,10 @@ def get_inquiry(
     inquiry_id: UUID,
     current_staff: Staff,
 ) -> Inquiry:
-    
-    assigned_staff_id = None
-    
-    if current_staff.role == StaffRole.EMPLOYEE:
-        assigned_staff_id = current_staff.id
 
-    inquiry = get_inquiry_by_id(
-        db=db,
-        inquiry_id=inquiry_id,
-        assigned_staff_id=assigned_staff_id
-    )
+    assigned_staff_id = get_ownership_filter(current_staff)
+
+    inquiry = get_inquiry_by_id(db=db, inquiry_id=inquiry_id, assigned_staff_id=assigned_staff_id)
 
     if inquiry is None:
         raise InquiryNotFoundError("Inquiry not found.")
