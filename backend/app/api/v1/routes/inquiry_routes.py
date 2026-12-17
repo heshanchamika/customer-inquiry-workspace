@@ -13,7 +13,7 @@ from app.api.dependencies.auth import get_current_staff
 from app.db.session import get_db
 from app.enums.inquiry.status_enum import InquiryStatus
 from app.models.staff import Staff
-from app.schemas.inquiry.inquiry_schema import (
+from app.schemas.inquiry_schema import (
     InquiryCreate,
     InquiryResponse,
     InquiryStatusUpdate,

@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.schemas.auth import StaffLogin, TokenResponse
+from app.schemas.auth_schema import StaffLogin, TokenResponse
 from app.services.auth_service import authenticate_staff
 
 router = APIRouter()
