@@ -71,6 +71,7 @@ def get_inquiries_endpoint(
 ):
     return list_inquiries(
         db=db,
+        current_staff=current_staff,
         search=search,
         status_filter=status_filter,
         skip=skip,
@@ -91,6 +92,7 @@ def get_inquiry_endpoint(
         return get_inquiry(
             db=db,
             inquiry_id=inquiry_id,
+            current_staff=current_staff,
         )
 
     except InquiryNotFoundError as error:
@@ -115,6 +117,7 @@ def update_inquiry_status_endpoint(
             db=db,
             inquiry_id=inquiry_id,
             new_status=payload.status,
+            current_staff=current_staff,
         )
 
     except InquiryNotFoundError as error:

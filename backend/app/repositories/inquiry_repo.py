@@ -39,10 +39,16 @@ def get_inquiries(
     status_filter: InquiryStatus | None = None,
     skip: int = 0,
     limit: int = 5,
+    assigned_staff_id: UUID | None = None,
 ) -> list[Inquiry]:
 
     query = db.query(Inquiry)
 
+    # Ownership filter
+    if assigned_staff_id is not None:
+        query = query.filter(Inquiry.assigned_staff_id == assigned_staff_id)
+
+    # Search filter
     if search:
         search_term = f"%{search.strip()}%"
 
@@ -52,7 +58,7 @@ def get_inquiries(
             | (Inquiry.phone.ilike(search_term))
             | (Inquiry.subject.ilike(search_term))
         )
-
+    # Status filter
     if status_filter:
         query = query.filter(Inquiry.status == status_filter)
 
@@ -62,9 +68,15 @@ def get_inquiries(
 def get_inquiry_by_id(
     db: Session,
     inquiry_id: UUID,
+    assigned_staff_id: UUID | None = None,
 ) -> Inquiry | None:
 
-    return db.query(Inquiry).filter(Inquiry.id == inquiry_id).first()
+    query = db.query(Inquiry).filter(Inquiry.id == inquiry_id)
+
+    if assigned_staff_id is not None:
+        query = query.filter(Inquiry.assigned_staff_id == assigned_staff_id)
+
+    return query.first()
 
 
 def update_inquiry_status(

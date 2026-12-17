@@ -3,7 +3,9 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from app.enums.inquiry.status_enum import InquiryStatus
+from app.enums.staff.role_enum import StaffRole
 from app.models.inquiry import Inquiry
+from app.models.staff import Staff
 from app.repositories.inquiry_repo import create_inquiry as create_inquiry_record
 from app.repositories.inquiry_repo import get_inquiries as get_inquiry_records
 from app.repositories.inquiry_repo import (
@@ -57,11 +59,17 @@ def create_inquiry(
 
 def list_inquiries(
     db: Session,
+    current_staff: Staff,
     search: str | None = None,
     status_filter: InquiryStatus | None = None,
     skip: int = 0,
     limit: int = 5,
 ) -> list[Inquiry]:
+    
+    assigned_staff_id = None
+    
+    if current_staff.role == StaffRole.EMPLOYEE:
+        assigned_staff_id = current_staff.id
 
     return get_inquiry_records(
         db=db,
@@ -69,17 +77,25 @@ def list_inquiries(
         status_filter=status_filter,
         skip=skip,
         limit=limit,
+        assigned_staff_id=assigned_staff_id
     )
 
 
 def get_inquiry(
     db: Session,
     inquiry_id: UUID,
+    current_staff: Staff,
 ) -> Inquiry:
+    
+    assigned_staff_id = None
+    
+    if current_staff.role == StaffRole.EMPLOYEE:
+        assigned_staff_id = current_staff.id
 
     inquiry = get_inquiry_by_id(
         db=db,
         inquiry_id=inquiry_id,
+        assigned_staff_id=assigned_staff_id
     )
 
     if inquiry is None:
@@ -92,11 +108,13 @@ def change_inquiry_status(
     db: Session,
     inquiry_id: UUID,
     new_status: InquiryStatus,
+    current_staff: Staff,
 ) -> Inquiry:
 
     inquiry = get_inquiry(
         db=db,
         inquiry_id=inquiry_id,
+        current_staff=current_staff,
     )
 
     if not can_transition_status(
