@@ -3,8 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.api.v1.router import api_router
 from app.db.session import get_db
+from app.routes.v1.router import api_router
 
 app = FastAPI(
     title="Customer Inquiry Workspace Server",
@@ -20,6 +20,7 @@ app.add_middleware(
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Authorization"],
 )
 
 app.include_router(api_router, prefix="/api/v1")

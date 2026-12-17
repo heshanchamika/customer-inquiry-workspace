@@ -1,10 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.models.staff import Staff
 from app.routes.dependencies.auth import get_current_staff
-from app.schemas.auth_schema import StaffLogin, TokenResponse
+from app.schemas.auth_schema import StaffLogin
 from app.schemas.staff_schema import StaffResponse
 from app.services.auth_service import authenticate_staff
 
@@ -12,11 +12,11 @@ router = APIRouter()
 
 @router.post(
     "/login",
-    response_model=TokenResponse,
     status_code=status.HTTP_200_OK,
 )
 def login(
     credentials: StaffLogin,
+    response: Response,
     db: Session = Depends(get_db),
 ):
     access_token = authenticate_staff(
@@ -29,10 +29,14 @@ def login(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
-            headers={"WWW-Authenticate": "Bearer"},
         )
 
-    return TokenResponse(access_token=access_token)
+    response.headers["Access-Token"] = access_token
+    
+    return {
+        "success": True,
+        "message": "Login Successful"
+    }
 
 
 @router.get(

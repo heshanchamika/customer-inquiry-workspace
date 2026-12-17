@@ -1,8 +1,7 @@
 from uuid import UUID
 
 import jwt
-from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi import Depends, Header, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -10,26 +9,25 @@ from app.db.session import get_db
 from app.models.staff import Staff
 from app.repositories.staff_repo import get_staff_by_id
 
-bearer_scheme = HTTPBearer(auto_error=False)
-
 
 def get_current_staff(
-    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    authorization: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ) -> Staff:
 
     unauthorized_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Invalid or expired authentication token",
-        headers={"WWW-Authenticate": "Bearer"},
     )
 
-    if credentials is None:
+    if not authorization:
         raise unauthorized_exception
 
     try:
+        access_token = authorization.strip()
+        
         payload = jwt.decode(
-            credentials.credentials,
+            access_token,
             settings.JWT_SECRET_KEY,
             algorithms=[settings.JWT_ALGORITHM],
         )
