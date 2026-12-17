@@ -1,12 +1,14 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.api.dependencies.auth import get_current_staff
 from app.db.session import get_db
+from app.models.staff import Staff
 from app.schemas.auth_schema import StaffLogin, TokenResponse
+from app.schemas.staff_schema import StaffResponse
 from app.services.auth_service import authenticate_staff
 
 router = APIRouter()
-
 
 @router.post(
     "/login",
@@ -31,3 +33,13 @@ def login(
         )
 
     return TokenResponse(access_token=access_token)
+
+
+@router.get(
+    "/me",
+    response_model=StaffResponse,
+)
+def get_current_staff_endpoint(
+    current_staff: Staff = Depends(get_current_staff),
+):
+    return current_staff

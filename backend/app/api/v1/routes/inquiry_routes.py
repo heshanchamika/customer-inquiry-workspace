@@ -27,11 +27,7 @@ from app.services.inquiry_service import (
     list_inquiries,
 )
 
-router = APIRouter(
-    prefix="/inquiries",
-    tags=["Inquiries"],
-)
-
+router = APIRouter()
 
 @router.post(
     "",
