@@ -69,7 +69,7 @@ pip install -r requirements.txt
 
 Create the project database:
 ```bash
-CREATE DATABASE coffee_ninja_db;
+CREATE DATABASE inquiry_db;
 ```
 
 ### 7. Run database migrations
