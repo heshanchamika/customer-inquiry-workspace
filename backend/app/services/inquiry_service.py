@@ -135,9 +135,12 @@ def change_inquiry_status(
         inquiry.status,
         new_status,
     ):
-        raise InvalidStatusTransitionError(
-            f"Cannot change inquiry status from {inquiry.status.value} to {new_status.value}."
-        )
+        if inquiry.status == new_status:
+            raise InvalidStatusTransitionError(f"Already in {new_status.value}.")
+        else:
+            raise InvalidStatusTransitionError(
+                f"Cannot change inquiry status from {inquiry.status.value} to {new_status.value}."
+            )
 
     return update_inquiry_status(
         db=db,
